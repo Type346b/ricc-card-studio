@@ -24,7 +24,7 @@
 
 - **dom-to-image-more**：MIT，用于 DOM 转图片。
 - **Oswald**：SIL Open Font License 1.1，用于界面英文字体。
-- **Python / Pillow**：作为运行环境或 APK 运行时依赖，分别遵循 PSF / HPND。
+- **Python / Pillow**：作为运行环境依赖，分别遵循 PSF / HPND。
 
 ## 4. 官方 H5
 
