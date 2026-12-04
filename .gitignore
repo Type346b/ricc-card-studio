@@ -15,3 +15,8 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# 本地内容自检（不随源码分发）
+sensitive*.py
+sensitive*.dat
+sensitive_native.dll

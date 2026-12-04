@@ -31,8 +31,6 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-import sensitive
-
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 HERE = os.environ.get("RICC_BASE") or os.path.dirname(os.path.abspath(__file__))
@@ -298,8 +296,6 @@ class Handler(BaseHTTPRequestHandler):
             author = payload.get("author") or {}
             name = str(author.get("name", "") or "匿名").strip()[:24]
             avatar = str(author.get("avatar", "") or "")
-            if sensitive.scan(name + "\n" + content).get("level") == "high":
-                return self._json({"ok": False, "error": "评论包含高风险内容"}, 400)
             comment = {
                 "id": "cm_" + uuid.uuid4().hex[:10],
                 "parentId": parent_id or None,
@@ -317,19 +313,6 @@ class Handler(BaseHTTPRequestHandler):
             payload = self._read_json()
             if not isinstance(payload.get("posts"), list):
                 return self._json({"ok": False, "error": "posts must be a list"}, 400)
-            for post in payload["posts"]:
-                text = "\n".join([
-                    str(post.get("author", {}).get("name", "")),
-                    str(post.get("title", "")),
-                    str(post.get("content", "")),
-                    "、".join(str(item.get("name", "")) for item in post.get("likedBy", [])),
-                    "\n".join(
-                        "{} {}".format(item.get("author", {}).get("name", ""), item.get("content", ""))
-                        for item in post.get("comments", [])
-                    ),
-                ])
-                if sensitive.scan(text).get("level") == "high":
-                    return self._json({"ok": False, "error": "内容包含高风险词"}, 400)
             state = read_state()
             state["posts"] = payload["posts"]
             if isinstance(payload.get("categories"), list):
