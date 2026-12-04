@@ -513,6 +513,7 @@
     hideReply();
     var saved = [];
     var hidden = [];
+    var exportStyle = null;
     var setStyle = function (el, prop, value) {
       if (!el) return;
       saved.push([el, prop, el.style[prop]]);
@@ -606,6 +607,14 @@
 
     try {
       panel.classList.add("ricc-exporting");
+      // dom-to-image copies the *used* width of a flex item together with its
+      // padding; under border-box the two-character 发送 label lands within a
+      // fraction of a pixel of its content box and wraps onto a second line in
+      // the clone. Keep button labels on one line while exporting.
+      exportStyle = document.createElement("style");
+      exportStyle.textContent = ".ricc-exporting .ricc-detail-top-send,"
+        + ".ricc-exporting .ricc-detail-reply-send{white-space:nowrap}";
+      document.head.appendChild(exportStyle);
       var body = panel.querySelector(".S780Vf");
       var left = panel.querySelector(".ShnXJJ");
       var right = panel.querySelector(".YTzd8Y");
@@ -656,7 +665,7 @@
       }
       // The reply box is part of the captured detail, exactly as it appears in
       // the channel, so only the per-comment controls stay optional.
-      var hideSelectors = ".CJRFU8, .MYv8Sn, .CRW0wN, .FAqjj6, .ricc-detail-export-btn";
+      var hideSelectors = ".MYv8Sn, .CRW0wN, .FAqjj6, .ricc-detail-export-btn";
       if (options && options.includeControls === false) {
         hideSelectors += ", .ricc-detail-actions, .ricc-detail-top-error, .ricc-detail-top-preview";
       }
@@ -770,6 +779,7 @@
       return count;
     } finally {
       panel.classList.remove("ricc-exporting");
+      if (exportStyle && exportStyle.parentNode) exportStyle.parentNode.removeChild(exportStyle);
       unfreezeMarquee();
       hidden.forEach(function (entry) { entry[0].style.display = entry[1]; });
       saved.forEach(function (entry) { entry[0].style[entry[1]] = entry[2]; });
