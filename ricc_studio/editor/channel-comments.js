@@ -620,6 +620,16 @@
       var right = panel.querySelector(".YTzd8Y");
       var scroller = panel.querySelector(".jQLmyF");
       var content = panel.querySelector(".PLmCDL");
+      // The media sits in an absolutely positioned frame whose class differs per
+      // kind (text cover / photo / music disc); find it by behaviour.
+      var leftFrame = null;
+      if (left) {
+        leftFrame = Array.prototype.filter.call(left.children, function (child) {
+          var style = getComputedStyle(child);
+          var box = child.getBoundingClientRect();
+          return style.position === "absolute" && box.height > 40 && box.width > 40;
+        })[0] || null;
+      }
       var backdrop = sampleBackdrop(panel);
       setStyle(panel, "height", "auto");
       setStyle(panel, "maxHeight", "none");
@@ -647,6 +657,15 @@
       // is inset-based, so it scales with the column: a tall thread makes the
       // media grow instead of leaving it tiny, a short one keeps it contained.
       if (left) setStyle(left, "alignSelf", "stretch");
+      // Cap the media at 80% of the column so a long thread leaves breathing room
+      // instead of pushing the cover edge to edge; the frame keeps it centred.
+      if (left && leftFrame) {
+        var mediaCap = Math.round(left.clientWidth * 0.8);
+        Array.prototype.forEach.call(leftFrame.querySelectorAll("img, svg"), function (media) {
+          setStyle(media, "maxWidth", mediaCap + "px");
+          setStyle(media, "maxHeight", mediaCap + "px");
+        });
+      }
       // The reply box is part of the captured detail, exactly as it appears in
       // the channel, so only the per-comment controls stay optional.
       var hideSelectors = ".MYv8Sn, .CRW0wN, .FAqjj6, .ricc-detail-export-btn";
