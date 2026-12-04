@@ -478,7 +478,8 @@ textarea { line-height: 1.7; min-height: 92px; }
 .comment-composer { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding: 8px; border: 1px dashed var(--line); background: #fff; }
 .comment-who { display: flex; align-items: center; gap: 6px; }
 .comment-who img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: #ddd; }
-.comment-who input { flex: 1; }
+.comment-who input { flex: 1; min-width: 0; }
+.comment-who .btn { flex: 0 0 auto; white-space: nowrap; }
 .comment-input-row { display: flex; align-items: flex-end; gap: 6px; }
 .comment-input-row textarea { flex: 1; min-height: 52px; resize: vertical; }
 .comment-input-row .btn { flex: 0 0 auto; }

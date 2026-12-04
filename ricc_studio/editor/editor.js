@@ -910,6 +910,7 @@ let replyTarget = null;
 
     $("#btn-author").addEventListener("click", () => openPicker("author"));
     $("#btn-add-like").addEventListener("click", () => openPicker("likes"));
+    $("#btn-comment-avatar")?.addEventListener("click", () => openPicker("comment"));
 
     $("#btn-custom-like").addEventListener("click", () => {
       const box = $("#custom-like");
@@ -1143,12 +1144,16 @@ let replyTarget = null;
     const post = current();
     if (mode === "likes") {
       (post?.likedBy || []).forEach((who) => pickerSelection.add(who.name));
+    } else if (mode === "comment") {
+      const typed = $("#comment-name")?.value.trim();
+      if (typed) pickerSelection.add(typed);
     } else if (post?.author?.name) {
       pickerSelection.add(post.author.name);
     }
-    $("#picker-title").textContent = mode === "author" ? "选择发布干员" : "选择点赞的干员";
+    const titles = { author: "选择发布干员", likes: "选择点赞的干员", comment: "选择评论者" };
+    $("#picker-title").textContent = titles[mode] || "选择干员";
     $("#picker-confirm").hidden = mode !== "likes";
-    $("#picker-hint").textContent = mode === "author" ? "点选即可更换" : `已选 ${pickerSelection.size} 位`;
+    $("#picker-hint").textContent = mode === "likes" ? `已选 ${pickerSelection.size} 位` : "点选即可";
     $("#picker-search").value = "";
     $("#picker").hidden = false;
     renderPicker();
@@ -1180,6 +1185,12 @@ let replyTarget = null;
           renderForm();
           renderList();
           markDirty();
+        } else if (pickerMode === "comment") {
+          commentAvatar = `/avatars/${a.file}`;
+          $("#comment-name").value = a.name;
+          $("#comment-avatar").src = commentAvatar;
+          closePicker();
+          toast(`评论者已设为 ${a.name}`);
         } else {
           if (pickerSelection.has(a.name)) pickerSelection.delete(a.name);
           else pickerSelection.add(a.name);
