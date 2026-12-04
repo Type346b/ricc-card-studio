@@ -54,9 +54,9 @@
   border-bottom: 0;
 }
 .ricc-detail-avatar {
-  width: 2rem;
-  height: 2rem;
-  flex: 0 0 2rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 2.35rem;
   border-radius: 50%;
   object-fit: cover;
   background: #ddd;
@@ -91,7 +91,7 @@
 }
 .ricc-detail-actions button:hover { color: #000000; text-decoration: underline; }
 .ricc-detail-comment.is-reply {
-  margin-left: 2.75rem;
+  margin-left: 3.1rem;
   padding: .35rem 0;
   margin-top: .15rem;
   border-bottom: 0;
@@ -99,7 +99,7 @@
   background: transparent;
   border-radius: 0;
 }
-.ricc-detail-comment.is-reply .ricc-detail-avatar { width: 1.7rem; height: 1.7rem; flex-basis: 1.7rem; }
+.ricc-detail-comment.is-reply .ricc-detail-avatar { width: 2rem; height: 2rem; flex-basis: 2rem; }
 
 .ricc-detail-top-composer {
   display: flex;
@@ -108,9 +108,9 @@
   margin: .55rem 0 .9rem;
 }
 .ricc-detail-me {
-  width: 2rem;
-  height: 2rem;
-  flex: 0 0 2rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 2.35rem;
   border-radius: 50%;
   object-fit: cover;
   background: #ddd;

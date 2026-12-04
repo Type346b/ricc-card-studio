@@ -464,7 +464,7 @@ textarea { line-height: 1.7; min-height: 92px; }
 .comment-item { display: flex; gap: 8px; padding: 9px 10px; border-bottom: 1px solid #eee; }
 .comment-item:last-child { border-bottom: 0; }
 .comment-item.reply { margin-left: 34px; background: #fafaf7; }
-.comment-avatar { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; object-fit: cover; background: #ddd; }
+.comment-avatar { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; object-fit: cover; background: #ddd; }
 .comment-body { flex: 1; min-width: 0; }
 .comment-meta { display: flex; align-items: baseline; gap: 8px; }
 .comment-meta b { font-size: 11px; }
