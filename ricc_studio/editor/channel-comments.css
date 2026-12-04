@@ -1,0 +1,401 @@
+/* Feed comments: entry button + detail-page comments section. */
+.ricc-comment-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  height: 3.5rem;
+  padding: 0 0 0 .75rem;
+  border: 0;
+  background: none;
+  color: #828282;
+  font-family: var(--font-medium, "PingFang SC"), "Microsoft YaHei", sans-serif;
+  font-size: 1.3125rem;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.ricc-comment-btn svg { width: 1.5rem; height: 1.5rem; display: block; }
+.ricc-comment-btn:hover { color: #29ddd7; }
+.ricc-comment-btn:active { transform: scale(.94); }
+
+/* Comments below the likes block in the official detail panel. */
+.ricc-detail-comments {
+  margin-top: 1.35rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(0, 0, 0, .14);
+  background: transparent;
+  font-family: var(--font-medium, "PingFang SC"), "Microsoft YaHei", sans-serif;
+  color: #333;
+}
+.ricc-detail-head {
+  display: flex;
+  align-items: baseline;
+  gap: .55rem;
+  margin-bottom: .35rem;
+}
+.ricc-detail-head strong {
+  font-family: var(--font-bold, var(--font-medium)), "Microsoft YaHei", sans-serif;
+  font-size: 1.25rem;
+  color: #161616;
+}
+.ricc-detail-count { color: #aaa; font-size: 1rem; }
+.ricc-detail-list { min-height: 1.5rem; }
+.ricc-detail-empty {
+  padding: 1.25rem 0 1rem;
+  color: #aaa;
+  font-size: .98rem;
+}
+.ricc-detail-comment {
+  display: flex;
+  gap: .6rem;
+  padding: .7rem 0;
+  border-bottom: 0;
+}
+.ricc-detail-avatar {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ddd;
+}
+.ricc-detail-main { flex: 1; min-width: 0; }
+.ricc-detail-meta { display: flex; align-items: baseline; gap: .45rem; }
+.ricc-detail-name {
+  font-family: var(--font-bold, var(--font-medium)), "Microsoft YaHei", sans-serif;
+  font-size: 1.05rem;
+  color: #111111;
+}
+.ricc-detail-time { color: #92928d; font-size: .82rem; }
+.ricc-detail-text {
+  margin-top: .15rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: #3a3a3a;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ricc-detail-reply-label { color: #111111; }
+.ricc-detail-reply-name { color: #008f93; }
+.ricc-detail-actions { margin-top: .2rem; }
+.ricc-detail-actions button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #111111;
+  font-family: inherit;
+  font-size: .84rem;
+  cursor: pointer;
+}
+.ricc-detail-actions button:hover { color: #000000; text-decoration: underline; }
+.ricc-detail-comment.is-reply {
+  margin-left: 2.75rem;
+  padding: .35rem 0;
+  margin-top: .15rem;
+  border-bottom: 0;
+  border-left: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.ricc-detail-comment.is-reply .ricc-detail-avatar { width: 1.7rem; height: 1.7rem; flex-basis: 1.7rem; }
+
+.ricc-detail-top-composer {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: .55rem 0 .9rem;
+}
+.ricc-detail-me {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ddd;
+}
+.ricc-detail-top-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .055);
+  padding: .55rem .95rem;
+  font-family: inherit;
+  font-size: 1rem;
+  color: #333;
+  outline: none;
+}
+.ricc-detail-top-input:focus { background: rgba(0, 0, 0, .075); }
+.ricc-detail-top-input::placeholder { color: #999; }
+.ricc-detail-top-send,
+.ricc-detail-reply-send {
+  flex: 0 0 auto;
+  border: 1px solid rgba(10, 164, 167, .24);
+  border-radius: 999px;
+  background: #29ddd7;
+  color: #111;
+  padding: .5rem .95rem;
+  font-family: var(--font-bold, var(--font-medium)), "Microsoft YaHei", sans-serif;
+  font-size: .95rem;
+  cursor: pointer;
+}
+.ricc-detail-top-send:hover,
+.ricc-detail-reply-send:hover { background: #55e6e0; }
+.ricc-detail-top-send:disabled,
+.ricc-detail-reply-send:disabled { opacity: .45; cursor: default; }
+.ricc-detail-top-error,
+.ricc-detail-reply-error { color: #b3261e; font-size: .86rem; }
+.ricc-detail-top-error[hidden],
+.ricc-detail-reply-error[hidden] { display: none; }
+.ricc-detail-top-error { margin: -.4rem 0 .55rem; }
+
+.ricc-detail-reply-pop {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(44rem, 100%);
+  z-index: 10001;
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom, 0px));
+  background: #fff;
+  border-radius: 1.2rem 1.2rem 0 0;
+  box-shadow: 0 -1rem 3rem rgba(0, 0, 0, .16);
+  font-family: var(--font-medium, "PingFang SC"), "Microsoft YaHei", sans-serif;
+}
+.ricc-detail-reply-pop[hidden] { display: none; }
+.ricc-detail-reply-head {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  color: #666;
+  font-size: .9rem;
+}
+.ricc-detail-reply-head b { color: #008f93; font-weight: 600; }
+.ricc-detail-reply-cancel {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #999;
+  font-family: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.ricc-detail-reply-row { display: flex; align-items: center; gap: .55rem; }
+.ricc-detail-reply-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f4f2;
+  padding: .62rem .95rem;
+  font-family: inherit;
+  font-size: 1rem;
+  color: #333;
+  outline: none;
+}
+
+
+
+
+/* Show the full custom / embedded cover on the detail disc. */
+.MIoHjF .JU5_Rd {
+  width: 100% !important;
+  height: 100% !important;
+  top: 0 !important;
+  left: 0 !important;
+  object-fit: cover !important;
+}
+
+
+/* Full track cover on the detail disc (custom or embedded). */
+.ricc-detail-cover-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50%;
+  object-fit: cover;
+  z-index: 3;
+  pointer-events: none;
+}
+
+
+/* The official detail disc paints a blurred cover on canvas over the real image. */
+.ricc-detail-has-cover canvas.qcph1j.zS8mIA {
+  display: none !important;
+}
+
+.ricc-detail-attach {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #777;
+  cursor: pointer;
+}
+.ricc-detail-attach:hover { background: rgba(0, 0, 0, .06); color: #111; }
+.ricc-detail-attach svg { width: 1.25rem; height: 1.25rem; display: block; }
+.ricc-detail-top-preview,
+.ricc-detail-reply-preview {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0 0 .55rem 2.55rem;
+}
+.ricc-detail-top-preview[hidden],
+.ricc-detail-reply-preview[hidden] { display: none; }
+.ricc-detail-top-preview img,
+.ricc-detail-reply-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: .7rem;
+  border: 1px solid rgba(0, 0, 0, .10);
+  background: #eee;
+}
+.ricc-detail-top-preview button,
+.ricc-detail-reply-preview button {
+  position: absolute;
+  top: -.35rem;
+  right: -.35rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  font-size: .9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.ricc-detail-image {
+  display: block;
+  max-width: 100%;
+  max-height: 15rem;
+  margin-top: .4rem;
+  border-radius: .75rem;
+  object-fit: cover;
+  background: #eee;
+}
+
+.ricc-detail-export-btn {
+  margin-left: auto;
+  border: 1px solid rgba(10, 164, 167, .28);
+  border-radius: 999px;
+  background: rgba(41, 221, 215, .14);
+  color: #087f82;
+  padding: .25rem .7rem;
+  font-family: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.ricc-detail-export-btn:hover { background: rgba(41, 221, 215, .3); }
+
+.ricc-export-dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10003;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .24);
+  font-family: var(--font-medium, "PingFang SC"), "Microsoft YaHei", sans-serif;
+}
+.ricc-export-dialog[hidden] { display: none; }
+.ricc-export-head { display: flex; align-items: center; margin-bottom: .8rem; }
+.ricc-export-head strong { font-size: 1rem; color: #111; }
+.ricc-export-close { margin-left: auto; border: 0; background: none; font-size: 1.2rem; color: #999; cursor: pointer; }
+.ricc-export-check { display: flex; align-items: center; gap: .45rem; font-size: .9rem; color: #333; }
+.ricc-export-row { display: flex; align-items: center; gap: .5rem; margin-top: .55rem; }
+.ricc-export-row select { border: 1px solid #ddd; border-radius: .5rem; padding: .35rem .55rem; font-size: .85rem; }
+.ricc-export-row input[type="color"] { width: 2.4rem; height: 1.8rem; padding: 0; border: 1px solid #ddd; border-radius: .5rem; background: #fff; }
+.ricc-export-hint { margin: .65rem 0 .3rem; color: #999; font-size: .78rem; line-height: 1.5; }
+.ricc-export-status { min-height: 1.1rem; color: #666; font-size: .8rem; }
+.ricc-export-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .6rem; }
+.ricc-export-actions button { border: 1px solid #ddd; border-radius: 999px; background: #fff; padding: .42rem .9rem; font-family: inherit; font-size: .85rem; cursor: pointer; }
+.ricc-export-actions .ricc-export-do { border-color: rgba(10, 164, 167, .3); background: #29ddd7; color: #111; }
+.ricc-export-actions button:disabled { opacity: .5; cursor: default; }
+
+
+
+
+.ricc-exporting, .ricc-exporting * { scrollbar-width: none !important; }
+.ricc-exporting::-webkit-scrollbar, .ricc-exporting *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+
+/* ---------------- mobile detail ---------------- */
+
+
+
+/* Mobile detail typography/controls (official H5 scales rem very small at 390px). */
+
+
+
+/* Keep detail content clear of the official custom scrollbar. */
+.Fo9Ndp {
+  padding-right: 1.25rem !important;
+  box-sizing: border-box;
+}
+
+
+/* Hide the custom detail scrollbar while the panel is at the top. */
+.PLmCDL[data-direction="y"] .MYv8Sn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.PLmCDL[data-direction="y"].ricc-detail-scrolled .MYv8Sn {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+
+/* Reply composer sits under the comment it answers. */
+.ricc-detail-reply-pop.is-inline {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: auto !important;
+  z-index: auto !important;
+  transform: none !important;
+  margin: .55rem 0 .3rem;
+  padding: .7rem .75rem;
+  border-radius: .8rem;
+  background: rgba(0, 0, 0, .035);
+  box-shadow: none;
+}
+.ricc-detail-reply-pop.is-inline .ricc-detail-reply-head {
+  font-size: .84rem;
+}
+.ricc-detail-reply-pop.is-inline .ricc-detail-reply-row {
+  align-items: center;
+}
+
+
+/* Slow cover rotation while the music detail is playing. */
+@keyframes ricc-cover-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.MIoHjF.ricc-cover-spinning .JU5_Rd,
+.MIoHjF.ricc-cover-spinning .ricc-detail-cover-overlay {
+  transform-origin: 50% 50%;
+  animation: ricc-cover-spin 24s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .MIoHjF.ricc-cover-spinning .JU5_Rd,
+  .MIoHjF.ricc-cover-spinning .ricc-detail-cover-overlay {
+    animation: none;
+  }
+}

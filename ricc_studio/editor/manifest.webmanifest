@@ -1,0 +1,32 @@
+{
+  "name": "RICC Studio",
+  "short_name": "RICC",
+  "description": "本地动态卡片工坊：编辑、预览并导出图片。",
+  "lang": "zh-CN",
+  "start_url": "/m/studio",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f0e8",
+  "theme_color": "#f2f0e8",
+  "icons": [
+    {
+      "src": "/studio/assets/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/studio/assets/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/studio/assets/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

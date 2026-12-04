@@ -1,0 +1,118 @@
+@media (min-width: 0px) {
+  .ricc-detail-comments { margin-top: 1rem; padding-top: .9rem; }
+  .ricc-detail-comment.is-reply { margin-left: 2.2rem; }
+}/* Mobile channel/detail layout: only loaded by /m/channel. */
+
+@media (min-width: 0px) {
+  .ricc-detail-export-btn { font-size: .72rem; padding: .22rem .55rem; }
+}/* Mobile channel/detail layout: only loaded by /m/channel. */
+
+@media (min-width: 0px) {
+  .PV4DGA .upNkSQ {
+    width: 100vw !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    left: 0 !important;
+    top: 0 !important;
+    border-radius: 0 !important;
+  }
+  .PV4DGA .upNkSQ .vwPqLt { width: 100% !important; height: 100% !important; }
+  .PV4DGA .upNkSQ > .S780Vf {
+    display: block !important;
+    height: calc(100dvh - 40px) !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 0 !important;
+  }
+  .PV4DGA .upNkSQ .ShnXJJ {
+    width: 100% !important;
+    height: 40dvh !important;
+    min-height: 220px !important;
+    overflow: hidden !important;
+  }
+  .PV4DGA .upNkSQ .YTzd8Y {
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 14px 16px !important;
+    box-sizing: border-box !important;
+  }
+  .PV4DGA .upNkSQ .PLmCDL {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .PV4DGA .upNkSQ .jQLmyF {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .PV4DGA .upNkSQ .Fo9Ndp {
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .PV4DGA .upNkSQ .SR7U9I {
+    height: 40px !important;
+    padding: 0 12px !important;
+  }
+  .PV4DGA .upNkSQ .CJRFU8 { right: 8px !important; top: 6px !important; }
+  .PV4DGA .upNkSQ .S780Vf { padding: 0 !important; }
+}/* Mobile channel/detail layout: only loaded by /m/channel. */
+
+@media (min-width: 0px) {
+  .PV4DGA { z-index: 300 !important; }
+  .PV4DGA .upNkSQ { position: fixed !important; inset: 0 !important; width: 100% !important; transform: none !important; }
+  .PV4DGA .upNkSQ .CJRFU8 { width: 34px !important; height: 34px !important; }
+  .PV4DGA .YTzd8Y .uBnqW1 { font-size: 20px !important; }
+  .PV4DGA .YTzd8Y .Pxczwk { font-size: 13px !important; }
+  .PV4DGA .YTzd8Y .PLmCDL span { font-size: 15px !important; line-height: 1.65 !important; }
+
+  .ricc-detail-comments { margin-top: 18px !important; padding-top: 12px !important; font-size: 14px; }
+  .ricc-detail-head { gap: 8px; margin-bottom: 6px; }
+  .ricc-detail-head strong { font-size: 18px !important; }
+  .ricc-detail-count { font-size: 13px !important; }
+  .ricc-detail-export-btn { font-size: 12px !important; padding: 5px 12px !important; }
+  .ricc-detail-top-composer { gap: 8px; margin: 8px 0 14px; }
+  .ricc-detail-me { width: 32px; height: 32px; flex-basis: 32px; }
+  .ricc-detail-top-input { font-size: 15px; padding: 9px 14px; }
+  .ricc-detail-top-send, .ricc-detail-reply-send { font-size: 13px; padding: 8px 14px; }
+  .ricc-detail-attach { width: 32px; height: 32px; }
+  .ricc-detail-attach svg { width: 21px; height: 21px; }
+  .ricc-detail-avatar { width: 32px; height: 32px; flex-basis: 32px; }
+  .ricc-detail-comment { gap: 9px; padding: 11px 0; }
+  .ricc-detail-name { font-size: 14px !important; }
+  .ricc-detail-time { font-size: 11px; }
+  .ricc-detail-text { font-size: 14px; line-height: 1.65; }
+  .ricc-detail-actions button { font-size: 12px; }
+  .ricc-detail-comment.is-reply { margin-left: 36px; padding: 6px 0; }
+  .ricc-detail-comment.is-reply .ricc-detail-avatar { width: 26px; height: 26px; flex-basis: 26px; }
+  .ricc-detail-image { max-height: 220px; }
+  .ricc-detail-top-preview, .ricc-detail-reply-preview { width: 76px; height: 76px; margin-left: 40px; }
+  .ricc-detail-top-preview button, .ricc-detail-reply-preview button { width: 20px; height: 20px; }
+
+  .ricc-detail-reply-pop { padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 16px 16px 0 0; gap: 9px; }
+  .ricc-detail-reply-head { font-size: 14px; gap: 6px; }
+  .ricc-detail-reply-cancel { font-size: 13px; }
+  .ricc-detail-reply-row { gap: 8px; }
+  .ricc-detail-reply-input { font-size: 15px; padding: 10px 13px; }
+
+  .ricc-export-dialog { width: calc(100vw - 32px); padding: 16px; border-radius: 16px; }
+  .ricc-export-head { margin-bottom: 14px; }
+  .ricc-export-head strong { font-size: 17px !important; }
+  .ricc-export-close { font-size: 20px; }
+  .ricc-export-check { font-size: 14px; gap: 8px; }
+  .ricc-export-row { margin-top: 10px; gap: 8px; }
+  .ricc-export-row select { font-size: 14px; padding: 7px 10px; }
+  .ricc-export-hint { font-size: 12px; line-height: 1.6; margin: 10px 0 4px; }
+  .ricc-export-status { font-size: 12px; }
+  .ricc-export-actions { margin-top: 12px; gap: 8px; }
+  .ricc-export-actions button { font-size: 14px; padding: 8px 14px; }
+}

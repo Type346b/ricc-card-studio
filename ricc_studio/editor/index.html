@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RICC Studio - 罗德岛动态频道自制工坊</title>
+<link rel="icon" type="image/svg+xml" href="/studio/assets/favicon.svg">
+<link rel="alternate icon" type="image/png" href="/studio/assets/favicon.png">
+<link rel="apple-touch-icon" href="/studio/assets/apple-touch-icon.png">
+<link rel="manifest" href="/studio/manifest.webmanifest">
+<meta name="theme-color" content="#f2f0e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/studio/editor.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">⌁</span>
+    <div>
+      <strong>RICC STUDIO</strong>
+      <small>罗德岛动态频道 · 自制工坊</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="save-status" class="status">已保存</span>
+    <button class="btn" id="btn-export">导出 JSON</button>
+    <label class="btn">导入 JSON<input type="file" id="import-file" accept=".json" hidden></label>
+    <a class="btn primary" href="/channel" target="_blank" rel="noopener">打开动态频道 ↗</a>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="panel list-panel">
+    <div class="panel-head">
+      <span>动态列表 <em id="post-count">0</em></span>
+      <button class="btn small" id="btn-new">+ 新建</button>
+    </div>
+    <div id="post-list" class="post-list"></div>
+    <div class="list-foot">
+      <span>拖动 / ↑↓ 排序</span>
+      <button class="link" id="btn-sort">按创建顺序</button>
+    </div>
+  </aside>
+
+  <section class="panel form-panel" id="form-panel">
+    <div class="my-profile-bar">
+      <span class="my-profile-label">我的身份</span>
+      <img id="my-avatar" alt="">
+      <input id="my-name" maxlength="24" placeholder="我的名字（默认匿名）">
+      <label class="btn small upload">上传头像<input type="file" id="my-avatar-input" accept="image/*" hidden></label>
+    </div>
+    <div class="empty" id="form-empty">
+      <p>从左侧选择一条动态，或新建一条。</p>
+      <p class="muted">这里写下的内容，会直接出现在「罗德岛动态频道」里。</p>
+    </div>
+    <form id="post-form" class="post-form" hidden>
+      <div class="form-head">
+        <div class="type-switch" id="type-switch">
+          <button type="button" data-type="text">文字</button>
+          <button type="button" data-type="pic">图片</button>
+          <button type="button" data-type="music">音乐</button>
+        </div>
+        <div class="form-id">ID <span id="field-id"></span></div>
+      </div>
+
+      <div class="field author-field">
+        <label>发布干员 · 名称与头像均可自定义</label>
+        <div class="author-card">
+          <img id="author-avatar" alt="">
+          <div class="author-edit">
+            <input id="author-name-input" maxlength="24" placeholder="输入干员名称">
+            <div class="mini-row">
+              <label class="btn small upload">上传头像<input type="file" id="author-avatar-input" accept="image/*" hidden></label>
+              <button type="button" class="btn small" id="btn-author">从干员库选择</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" id="name-color-field">
+        <label>名字颜色</label>
+        <div class="chips" id="author-color-chips">
+          <button type="button" class="chip" data-color="#1b1b1b"><span class="swatch" style="background:#1b1b1b"></span>黑</button>
+          <button type="button" class="chip" data-color="#ffffff"><span class="swatch" style="background:#ffffff"></span>白</button>
+        </div>
+        <div class="hint">卡片上发布者名字的颜色；深色封面建议选白。</div>
+      </div>
+
+      <div class="field" id="title-field">
+        <label for="field-title">标题</label>
+        <input id="field-title" maxlength="40" placeholder="例如：训练结束之后">
+      </div>
+
+      <div class="field" id="text-cover-field">
+        <label>封面背景图（文字帖可选）</label>
+        <div class="thumbs" id="text-cover-thumb"></div>
+        <div class="mini-row">
+          <label class="btn small upload">+ 选择背景图<input type="file" id="text-cover-input" accept="image/*" hidden></label>
+          <label class="color-label">标题颜色 <input type="color" id="cover-text-color" value="#ffffff"></label>
+        </div>
+        <div class="mini-row">
+          <label class="color-label">背景颜色 <input type="color" id="cover-bg-color" value="#FFF8E7"></label>
+        </div>
+        <div class="cover-swatches" id="cover-swatches" aria-label="常用背景色">
+          <button type="button" class="cover-swatch" data-color="#FFF8E7" style="background:#FFF8E7" title="奶油黄 #FFF8E7" aria-label="奶油黄 #FFF8E7"></button>
+          <button type="button" class="cover-swatch" data-color="#FDF3E7" style="background:#FDF3E7" title="米杏 #FDF3E7" aria-label="米杏 #FDF3E7"></button>
+          <button type="button" class="cover-swatch" data-color="#FAF7F2" style="background:#FAF7F2" title="暖纸 #FAF7F2" aria-label="暖纸 #FAF7F2"></button>
+          <button type="button" class="cover-swatch" data-color="#E8F4FD" style="background:#E8F4FD" title="浅蓝 #E8F4FD" aria-label="浅蓝 #E8F4FD"></button>
+          <button type="button" class="cover-swatch" data-color="#E6F7E6" style="background:#E6F7E6" title="薄荷 #E6F7E6" aria-label="薄荷 #E6F7E6"></button>
+          <button type="button" class="cover-swatch" data-color="#FDE2E4" style="background:#FDE2E4" title="淡粉 #FDE2E4" aria-label="淡粉 #FDE2E4"></button>
+          <button type="button" class="cover-swatch" data-color="#EDE9FE" style="background:#EDE9FE" title="薰衣草 #EDE9FE" aria-label="薰衣草 #EDE9FE"></button>
+          <button type="button" class="cover-swatch" data-color="#FEF3C7" style="background:#FEF3C7" title="浅琥珀 #FEF3C7" aria-label="浅琥珀 #FEF3C7"></button>
+          <button type="button" class="cover-swatch" data-color="#E5E7EB" style="background:#E5E7EB" title="浅灰 #E5E7EB" aria-label="浅灰 #E5E7EB"></button>
+          <button type="button" class="cover-swatch" data-color="#3A2C1E" style="background:#3A2C1E" title="深棕 #3A2C1E" aria-label="深棕 #3A2C1E"></button>
+          <button type="button" class="cover-swatch" data-color="#1A5C1A" style="background:#1A5C1A" title="墨绿 #1A5C1A" aria-label="墨绿 #1A5C1A"></button>
+          <button type="button" class="cover-swatch" data-color="#5135FF" style="background:#5135FF" title="深蓝紫 #5135FF" aria-label="深蓝紫 #5135FF"></button>
+          <button type="button" class="cover-swatch" data-color="#C96F2E" style="background:#C96F2E" title="赭石 #C96F2E" aria-label="赭石 #C96F2E"></button>
+        </div>
+        <p class="hint">点色块直接应用为纯色背景；也可以点取色器自选颜色。</p>
+        <div class="hint">设置后文字帖会变成「图片封面 + 底部渐隐」的原版样式；建议选偏暗的图。</div>
+      </div>
+
+      <div class="field">
+        <label for="field-content">正文</label>
+        <textarea id="field-content" rows="5" placeholder="写点什么……"></textarea>
+        <div class="hint">支持换行。图片/音乐帖的正文会显示在封面下方。</div>
+      </div>
+
+      <div class="field" id="images-field">
+        <label>配图</label>
+        <div class="thumbs" id="image-thumbs"></div>
+        <label class="btn small upload">+ 添加图片<input type="file" id="image-input" accept="image/*" multiple hidden></label>
+        <div class="hint">第一张图会成为封面，比例建议 1:1 或 4:3。</div>
+      </div>
+
+      <div class="field" id="music-field">
+        <label>音乐</label>
+        <div class="music-box">
+          <div class="music-row">
+            <span id="music-state">未选择音频</span>
+            <label class="btn small upload">选择音频<input type="file" id="music-input" accept="audio/*" hidden></label>
+          </div>
+          <div class="music-cover-row">
+            <div class="music-cover" id="music-cover"><span>无封面</span></div>
+            <div class="music-cover-actions">
+              <label class="btn small upload">选择封面<input type="file" id="music-cover-input" accept="image/*" hidden></label>
+              <button type="button" class="btn small" id="music-cover-clear" disabled>清除封面</button>
+              <div class="hint">可选，建议 1:1，显示在音乐卡封面位置。</div>
+            </div>
+          </div>
+          <div class="two">
+            <input id="music-name" placeholder="曲名">
+            <input id="music-artist" placeholder="作者 / 来源">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>分类</label>
+        <div class="chips" id="category-chips"></div>
+        <div class="inline-add">
+          <input id="new-category" placeholder="新分类名称" maxlength="12">
+          <button type="button" class="btn small" id="btn-add-category">添加分类</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>点赞的干员</label>
+        <div class="chips" id="like-chips"></div>
+        <div class="mini-row">
+          <button type="button" class="btn small" id="btn-add-like">+ 从干员库添加</button>
+          <button type="button" class="btn small" id="btn-custom-like">+ 自定义点赞</button>
+        </div>
+        <div class="custom-like" id="custom-like" hidden>
+          <input id="like-name" placeholder="名字" maxlength="24">
+          <img id="like-avatar-preview" alt="" hidden>
+          <label class="btn small upload">头像<input type="file" id="like-avatar-input" accept="image/*" hidden></label>
+          <button type="button" class="btn small primary" id="like-custom-add">添加</button>
+        </div>
+      </div>
+
+      <div class="field comments-field">
+        <div class="comments-head">
+          <label>评论 <span class="comment-count" id="comment-count">0</span></label>
+          <button type="button" class="btn small" id="btn-comment-preview">评论预览</button>
+        </div>
+        <div class="comment-list" id="comment-list"></div>
+        <div class="comment-composer">
+          <div class="comment-who">
+            <img id="comment-avatar" alt="">
+            <input id="comment-name" maxlength="24" placeholder="评论者名字（默认匿名）">
+            <label class="btn small upload">头像<input type="file" id="comment-avatar-input" accept="image/*" hidden></label>
+          </div>
+          <div class="comment-reply-hint" id="comment-reply-hint" hidden>
+            正在回复 <b id="comment-reply-name"></b>
+            <button type="button" class="link" id="btn-comment-cancel-reply">取消</button>
+          </div>
+          <div class="comment-input-row">
+            <textarea id="comment-content" maxlength="500" placeholder="写评论…"></textarea>
+            <button type="button" class="btn primary" id="btn-comment-submit">发布</button>
+          </div>
+          <div class="comment-media-row">
+            <label class="btn small upload">+ 图片<input type="file" id="comment-image-input" accept="image/*" hidden></label>
+            <div class="comment-image-preview" id="comment-image-preview" hidden>
+              <img alt="">
+              <button type="button" title="移除图片">×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-settings">
+        <label class="export-check"><input type="checkbox" id="export-pad-enabled"> 导出留白</label>
+        <select id="export-pad-size" title="留白大小">
+          <option value="48">小</option>
+          <option value="96" selected>中</option>
+          <option value="160">大</option>
+        </select>
+        <span class="muted">使用频道原背景</span>
+      </div>
+
+      <div class="form-foot">
+        <button type="button" class="btn danger" id="btn-delete">删除这条</button>
+        <div class="foot-right">
+          <button type="button" class="btn primary" id="btn-export-detail">导出帖子详情</button>
+          <button type="button" class="btn primary" id="btn-export-card">导出卡片图</button>
+          <button type="button" class="btn" id="btn-duplicate">复制一条</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <aside class="panel preview-panel">
+    <div class="panel-head"><span>实时预览</span><button class="link" id="btn-refresh">刷新</button></div>
+    <div class="phone-wrap">
+      <div class="phone">
+        <iframe id="preview" title="preview" src="/channel?token=studio"></iframe>
+      </div>
+    </div>
+    <div class="preview-tip">预览使用官方动态频道前端，保存后自动刷新。</div>
+  </aside>
+</main>
+
+
+<div class="modal" id="picker" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="picker-title">选择干员</strong>
+      <button class="btn small" id="picker-close">关闭</button>
+    </div>
+    <input id="picker-search" placeholder="搜索代号…" autocomplete="off">
+    <div class="avatar-grid" id="avatar-grid"></div>
+    <div class="modal-foot">
+      <span id="picker-hint">点选即可</span>
+      <button class="btn primary" id="picker-confirm" hidden>确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="comment-preview" hidden>
+  <div class="modal-card comment-preview-card">
+    <div class="modal-head">
+      <strong>评论预览</strong>
+      <button class="btn small" id="comment-preview-close">关闭</button>
+    </div>
+    <div id="comment-preview-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/studio/editor.js"></script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("/sw.js").catch(function () {});
+}
+</script>
+</body>
+</html>

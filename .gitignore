@@ -1,0 +1,17 @@
+# 官方前端 / 本机数据：不入库
+ricc_studio/app/*
+!ricc_studio/app/README.md
+ricc_studio/data/uploads/*
+!ricc_studio/data/uploads/.gitkeep
+ricc_studio/data/posts.json
+ricc_studio/data/posts.json.bak
+ricc_studio/data/posts.bak.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db

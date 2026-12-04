@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="pragma" content="no-cache">
+<meta http-equiv="cache-control" content="no-cache">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>罗德岛动态频道 - Rhodes Island Communication Channel</title>
+<link href="/ricc/favicon.png" rel="icon">
+<link href="/ricc/index.b74254.css" rel="stylesheet">
+<style>
+  /* the intro placeholder block sits under the feed after loading */
+  .VUaj3w { display: none !important; }
+</style>
+<script src="/ricc/vendor/react.js"></script>
+<script src="/ricc/vendor/react-dom.js"></script>
+</head>
+<body>
+<div id="startup-cover"></div>
+<div id="root"></div>
+<script>
+/* Outside the game webview, browsers block audible autoplay. The official
+   bundle waits for its BGM before finishing the intro, so retry muted once
+   and unmute on the first user gesture. */
+(function () {
+  var orig = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    var el = this;
+    return orig.call(el).catch(function (err) {
+      if (err && err.name === "NotAllowedError") {
+        el.muted = true;
+        return orig.call(el).catch(function () {});
+      }
+      throw err;
+    });
+  };
+  document.addEventListener("click", function () {
+    document.querySelectorAll("audio").forEach(function (a) {
+      a.muted = false;
+      a.play().catch(function () {});
+    });
+  }, { once: true });
+})();
+</script>
+<script defer src="/ricc/index.b5507e.js"></script>
+<script>
+/* Entry-motion shim. The official feed classifies items that sit inside one
+   viewport at layout time as "settled", so a short feed shows no entry motion
+   when you scroll. Reuse the official classes and keyframes
+   (pDzohs/ytGUr2 -> eWz0RY/gpBaAV, .6s linear) for cards crossing into view
+   from below, but only when the official bundle has not animated them. */
+(function () {
+  var booted = false;
+  var armed = false;
+  var seen = new Set();
+  var prev = new Map();
+  var lastTop = 0;
+  var raf = 0;
+
+  function animate(card) {
+    var inner = card.querySelector(".bglPNk");
+    if (!inner) return;
+    if (/(^|\s)(eWz0RY|gpBaAV|pDzohs|ytGUr2|kNay9j|Np3Bfw)(\s|$)/.test(inner.className)) return;
+    var scroller = document.querySelector(".HNj0nO");
+    var cr = card.getBoundingClientRect();
+    var sr = scroller.getBoundingClientRect();
+    var right = cr.left + cr.width / 2 > sr.left + sr.width / 2;
+    var pending = right ? "ytGUr2" : "pDzohs";
+    var run = right ? "gpBaAV" : "eWz0RY";
+    inner.classList.add(pending, "eTr3hT");
+    void inner.offsetWidth;
+    requestAnimationFrame(function () {
+      inner.classList.remove(pending);
+      inner.classList.add(run);
+      setTimeout(function () { inner.classList.remove(run, "eTr3hT"); }, 700);
+    });
+  }
+
+  function arm(scroller) {
+    var sr = scroller.getBoundingClientRect();
+    var line = sr.top + sr.height * 0.85;
+    scroller.querySelectorAll("[data-item-id]").forEach(function (card) {
+      var id = card.dataset.itemId;
+      if (!id) return;
+      var top = card.getBoundingClientRect().top;
+      prev.set(id, top);
+      if (top <= line) seen.add(id);
+    });
+    armed = true;
+  }
+
+  function tick(scroller) {
+    raf = 0;
+    if (!armed) return;
+    var top = scroller.scrollTop;
+    var down = top > lastTop;
+    lastTop = top;
+    var sr = scroller.getBoundingClientRect();
+    var line = sr.top + sr.height * 0.85;
+    scroller.querySelectorAll("[data-item-id]").forEach(function (card) {
+      var id = card.dataset.itemId;
+      if (!id) return;
+      var t = card.getBoundingClientRect().top;
+      var p = prev.get(id);
+      if (down && !seen.has(id) && p !== undefined && p > line && t <= line && p > sr.top + 40 && t > sr.top) {
+        seen.add(id);
+        animate(card);
+      }
+      prev.set(id, t);
+    });
+  }
+
+  function boot() {
+    var scroller = document.querySelector(".HNj0nO");
+    if (!scroller) return setTimeout(boot, 300);
+    if (booted) return;
+    booted = true;
+    lastTop = scroller.scrollTop;
+    scroller.addEventListener("scroll", function () {
+      if (!raf) raf = requestAnimationFrame(function () { tick(scroller); });
+    }, { passive: true });
+    var tries = 0;
+    (function waitCards() {
+      if (scroller.querySelectorAll("[data-item-id]").length) {
+        setTimeout(function () { arm(scroller); }, 800);
+        return;
+      }
+      if (++tries > 30) return;
+      setTimeout(waitCards, 200);
+    })();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+<script>
+/* Export the real card DOM (not a re-drawn approximation). dom-to-image-more
+   serialises the node through SVG <foreignObject>, so the official cover SVG,
+   masks, fonts and cover crop all come out exactly as rendered in the feed. */
+window.__riccExportCard = async function (id, options) {
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error("script load failed")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  if (!window.domtoimage) await loadScript("/studio/vendor/dom-to-image-more.min.js");
+
+  var waited = 0;
+  while (!document.querySelector(".HNj0nO") && waited < 100) {
+    await sleep(100);
+    waited += 1;
+  }
+  var scroller = document.querySelector(".HNj0nO");
+  if (!scroller) throw new Error("feed not ready");
+
+  for (var wi = 0; wi < 40; wi += 1) {
+    var feed = document.querySelector(".RNt_xg");
+    var op = feed ? parseFloat(getComputedStyle(feed).opacity) : 1;
+    if (op > 0.9) break;
+    await sleep(150);
+  }
+
+  var selector = '[data-item-id="' + String(id).replace(/"/g, '\\"') + '"]';
+  var card = scroller.querySelector(selector);
+  var guard = 0;
+  while (!card && guard < 60) {
+    scroller.scrollTop = Math.min(scroller.scrollHeight, scroller.scrollTop + scroller.clientHeight * 0.8);
+    await sleep(120);
+    card = scroller.querySelector(selector);
+    guard += 1;
+  }
+  if (!card) throw new Error("post card not found");
+
+  card.scrollIntoView({ block: "center" });
+  card.classList.add("q36QX0");
+  card.style.opacity = "1";
+  card.style.visibility = "visible";
+  card.querySelectorAll(".bglPNk").forEach(function (el) {
+    el.classList.remove("eWz0RY", "gpBaAV", "pDzohs", "ytGUr2", "eTr3hT");
+    el.style.opacity = "1";
+    el.style.transform = "none";
+  });
+  await sleep(700);
+  await document.fonts.ready;
+
+  var imgs = Array.prototype.slice.call(card.querySelectorAll("img"));
+  await Promise.all(imgs.map(function (img) {
+    return img.complete ? Promise.resolve() : new Promise(function (r) { img.onload = img.onerror = r; });
+  }));
+
+  async function inlineSvgImages(root) {
+    var nodes = Array.prototype.slice.call(root.querySelectorAll("image"));
+    await Promise.all(nodes.map(async function (node) {
+      var href = node.getAttribute("href") || node.getAttribute("xlink:href");
+      if (!href || href.indexOf("data:") === 0) return;
+      try {
+        var response = await fetch(href);
+        var blob = await response.blob();
+        var data = await new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        node.setAttribute("href", data);
+        node.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", data);
+      } catch (error) {
+        // Keep the original reference if it cannot be fetched.
+      }
+    }));
+  }
+
+  // dom-to-image does not fetch external SVG <image> references. Inline them
+  // so custom text-card backgrounds survive the export.
+  await inlineSvgImages(card);
+
+  var commentButtons = Array.prototype.slice.call(card.querySelectorAll(".ricc-comment-btn"));
+  commentButtons.forEach(function (el) { el.style.display = "none"; });
+  var w = card.offsetWidth;
+  var h = card.offsetHeight;
+  var png;
+  try {
+    png = await window.domtoimage.toPng(card, {
+      width: w * 2,
+      height: h * 2,
+      style: { transform: "scale(2)", transformOrigin: "top left" },
+      bgcolor: null,
+    });
+  } finally {
+    commentButtons.forEach(function (el) { el.style.display = ""; });
+  }
+
+  var padding = Math.max(0, Number(options && options.padding) || 0);
+  if (!padding) return png;
+
+  var image = new Image();
+  await new Promise(function (resolve, reject) {
+    image.onload = resolve;
+    image.onerror = reject;
+    image.src = png;
+  });
+  var pad = Math.round(padding) * 2;
+  var canvas = document.createElement("canvas");
+  canvas.width = image.width + pad * 2;
+  canvas.height = image.height + pad * 2;
+  var context = canvas.getContext("2d");
+  var background = await new Promise(function (resolve) {
+    var bg = new Image();
+    bg.onload = function () { resolve(bg); };
+    bg.onerror = function () { resolve(null); };
+    bg.src = "/studio/channel-bg.png";
+  });
+  if (background) {
+    var scale = Math.max(canvas.width / background.width, canvas.height / background.height);
+    var dw = background.width * scale;
+    var dh = background.height * scale;
+    context.drawImage(background, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+  } else {
+    context.fillStyle = "#E9E9E5";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  context.drawImage(image, pad, pad);
+  return canvas.toDataURL("image/png");
+};
+</script>
+</body>
+</html>
