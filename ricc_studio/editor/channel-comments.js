@@ -620,18 +620,6 @@
       var right = panel.querySelector(".YTzd8Y");
       var scroller = panel.querySelector(".jQLmyF");
       var content = panel.querySelector(".PLmCDL");
-      // The cover sits in an absolutely positioned frame whose class differs per
-      // media kind (text cover / photo / music disc), so find it by behaviour and
-      // remember its rendered size to keep the original scale.
-      var leftFrame = null;
-      if (left) {
-        leftFrame = Array.prototype.filter.call(left.children, function (child) {
-          var style = getComputedStyle(child);
-          var box = child.getBoundingClientRect();
-          return style.position === "absolute" && box.height > 40 && box.width > 40;
-        })[0] || null;
-      }
-      var leftFrameHeight = leftFrame ? Math.ceil(leftFrame.getBoundingClientRect().height) : 0;
       var backdrop = sampleBackdrop(panel);
       setStyle(panel, "height", "auto");
       setStyle(panel, "maxHeight", "none");
@@ -655,14 +643,10 @@
       setStyle(content, "height", "auto");
       setStyle(content, "maxHeight", "none");
       setStyle(content, "overflow", "visible");
-      // Let the media column follow the height the comments need, then centre the
-      // cover inside it instead of pinning it to the top edge.
+      // Let the media column follow the height the comments need. The cover frame
+      // is inset-based, so it scales with the column: a tall thread makes the
+      // media grow instead of leaving it tiny, a short one keeps it contained.
       if (left) setStyle(left, "alignSelf", "stretch");
-      if (leftFrame && leftFrameHeight) {
-        setStyle(leftFrame, "top", "calc(50% - " + Math.round(leftFrameHeight / 2) + "px)");
-        setStyle(leftFrame, "bottom", "auto");
-        setStyle(leftFrame, "height", leftFrameHeight + "px");
-      }
       // The reply box is part of the captured detail, exactly as it appears in
       // the channel, so only the per-comment controls stay optional.
       var hideSelectors = ".MYv8Sn, .CRW0wN, .FAqjj6, .ricc-detail-export-btn";
