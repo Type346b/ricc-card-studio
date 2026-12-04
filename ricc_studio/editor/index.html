@@ -34,9 +34,18 @@
   <aside class="panel list-panel">
     <div class="panel-head">
       <span>动态列表 <em id="post-count">0</em></span>
-      <button class="btn small" id="btn-new">+ 新建</button>
+      <div class="list-tools">
+        <button class="btn small" id="btn-batch">批量删除</button>
+        <button class="btn small" id="btn-new">+ 新建</button>
+      </div>
     </div>
     <div id="post-list" class="post-list"></div>
+    <div class="batch-bar" id="batch-bar" hidden>
+      <label class="batch-all"><input type="checkbox" id="batch-all"> 全选</label>
+      <span id="batch-count">已选 0 条</span>
+      <button class="btn small danger" id="batch-delete" disabled>删除选中</button>
+      <button class="link" id="batch-cancel">取消</button>
+    </div>
     <div class="list-foot">
       <span>拖动 / ↑↓ 排序</span>
       <button class="link" id="btn-sort">按创建顺序</button>

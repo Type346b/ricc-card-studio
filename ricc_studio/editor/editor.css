@@ -578,3 +578,24 @@ textarea { line-height: 1.7; min-height: 92px; }
   font-size: 11px;
   padding: 4px 7px;
 }
+
+
+/* ---------------- batch delete ---------------- */
+.list-tools { display: flex; align-items: center; gap: 5px; }
+.batch-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  font-size: 11px;
+}
+.batch-bar[hidden] { display: none; }
+.batch-all { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.batch-all input { accent-color: var(--accent-dark); }
+#batch-count { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.post-list.batch-mode .post-item { grid-template-columns: 20px 38px 1fr auto; }
+.post-item .batch-check { width: 16px; height: 16px; accent-color: var(--accent-dark); cursor: pointer; }
+.post-item.selecting { background: rgba(0, 194, 199, .16); }
+.post-item.selecting .what { color: #033; }

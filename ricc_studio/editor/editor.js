@@ -16,6 +16,8 @@
 let commentAvatar = "";
   let commentImage = "";
 let replyTarget = null;
+  let batchMode = false;
+  const batchSelected = new Set();
 
   const PROFILE_NAME_KEY = "ricc-profile-name";
   const PROFILE_AVATAR_KEY = "ricc-profile-avatar";
@@ -84,15 +86,30 @@ let replyTarget = null;
   function renderList() {
     const box = $("#post-list");
     $("#post-count").textContent = String(state.posts.length);
+    for (const id of [...batchSelected]) {
+      if (!state.posts.some((post) => String(post.id) === id)) batchSelected.delete(id);
+    }
+    box.classList.toggle("batch-mode", batchMode);
     box.innerHTML = "";
     state.posts.forEach((post, index) => {
       const el = document.createElement("div");
-      el.className = "post-item" + (String(post.id) === String(currentId) ? " active" : "");
+      const selected = batchSelected.has(String(post.id));
+      el.className = "post-item"
+        + (String(post.id) === String(currentId) && !batchMode ? " active" : "")
+        + (batchMode && selected ? " selecting" : "");
       el.dataset.id = post.id;
-      el.draggable = true;
+      el.draggable = !batchMode;
       const title = post.title || post.content || "（空）";
+      const check = batchMode
+        ? `<input type="checkbox" class="batch-check" ${selected ? "checked" : ""} aria-label="选择这条动态">`
+        : `<span class="drag-handle" title="拖动排序">⠿</span>`;
+      const move = batchMode ? "" : `
+        <span class="move">
+          <button type="button" data-dir="-1" title="上移" ${index === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" data-dir="1" title="下移" ${index === state.posts.length - 1 ? "disabled" : ""}>↓</button>
+        </span>`;
       el.innerHTML = `
-        <span class="drag-handle" title="拖动排序">⠿</span>
+        ${check}
         <img src="${esc(post.author?.avatar || DEFAULT_AVATAR)}" alt="" draggable="false">
         <div class="meta">
           <div class="who">${esc(post.author?.name || "未命名")}</div>
@@ -102,25 +119,87 @@ let replyTarget = null;
           <span class="badge">${post.type === "pic" ? "PIC" : post.type === "music" ? "MUS" : "TXT"}</span>
           ${(post.comments || []).length ? `<span class="comment-count-badge">💬 ${(post.comments || []).length}</span>` : ""}
         </span>
-        <span class="move">
-          <button type="button" data-dir="-1" title="上移" ${index === 0 ? "disabled" : ""}>↑</button>
-          <button type="button" data-dir="1" title="下移" ${index === state.posts.length - 1 ? "disabled" : ""}>↓</button>
-        </span>`;
+        ${move}`;
+      if (batchMode) {
+        el.querySelector(".batch-check").addEventListener("change", () => toggleBatch(post.id));
+      }
       el.addEventListener("click", (e) => {
+        if (batchMode) {
+          if (e.target.closest(".batch-check")) return;
+          toggleBatch(post.id);
+          return;
+        }
         if (e.target.closest(".move") || e.target.closest(".drag-handle")) return;
         selectPost(post.id);
       });
-      el.querySelectorAll(".move button").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          movePost(post.id, Number(btn.dataset.dir));
+      if (!batchMode) {
+        el.querySelectorAll(".move button").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            movePost(post.id, Number(btn.dataset.dir));
+          });
         });
-      });
+      }
       box.appendChild(el);
     });
     if (!state.posts.length) {
       box.innerHTML = '<div class="empty">还没有动态。<br>点右上角「新建」开始。</div>';
     }
+    updateBatchBar();
+  }
+
+  function updateBatchBar() {
+    const bar = $("#batch-bar");
+    if (!bar) return;
+    bar.hidden = !batchMode;
+    $("#btn-batch").hidden = batchMode;
+    $("#btn-new").hidden = batchMode;
+    const count = batchSelected.size;
+    $("#batch-count").textContent = `已选 ${count} 条`;
+    const all = $("#batch-all");
+    all.checked = state.posts.length > 0 && count === state.posts.length;
+    all.indeterminate = count > 0 && count < state.posts.length;
+    $("#batch-delete").disabled = count === 0;
+  }
+
+  function enterBatch() {
+    if (!state.posts.length) {
+      toast("没有可删除的动态");
+      return;
+    }
+    batchMode = true;
+    batchSelected.clear();
+    renderList();
+  }
+
+  function exitBatch() {
+    batchMode = false;
+    batchSelected.clear();
+    renderList();
+  }
+
+  function toggleBatch(id) {
+    const key = String(id);
+    if (batchSelected.has(key)) batchSelected.delete(key);
+    else batchSelected.add(key);
+    renderList();
+  }
+
+  function deleteBatch() {
+    if (!batchSelected.size) {
+      toast("请先选择要删除的动态");
+      return;
+    }
+    const count = batchSelected.size;
+    if (!confirm(`删除选中的 ${count} 条动态？\n\n此操作会立即保存，无法撤销。`)) return;
+    state.posts = state.posts.filter((post) => !batchSelected.has(String(post.id)));
+    currentId = state.posts[0]?.id ?? null;
+    batchMode = false;
+    batchSelected.clear();
+    renderList();
+    renderForm();
+    markDirty();
+    toast(`已删除 ${count} 条动态`);
   }
 
   function movePost(id, dir) {
@@ -907,6 +986,14 @@ let replyTarget = null;
       markDirty();
     });
     $("#btn-new").addEventListener("click", () => createPost());
+    $("#btn-batch").addEventListener("click", enterBatch);
+    $("#batch-cancel").addEventListener("click", exitBatch);
+    $("#batch-delete").addEventListener("click", deleteBatch);
+    $("#batch-all").addEventListener("change", (e) => {
+      batchSelected.clear();
+      if (e.target.checked) state.posts.forEach((post) => batchSelected.add(String(post.id)));
+      renderList();
+    });
     $("#btn-refresh").addEventListener("click", schedulePreview);
   }
 
