@@ -411,8 +411,8 @@
       '  <select class="ricc-export-size"><option value="48">小</option><option value="96">中</option><option value="160">大</option></select>',
       '</div>',
       '<label class="ricc-export-check"><input type="checkbox" class="ricc-export-long"> 长图模式（不自动拆分）</label>',
-      '<label class="ricc-export-check"><input type="checkbox" class="ricc-export-controls"> 包含回复框/回复按钮</label>',
-      '<p class="ricc-export-hint">长图适合正文或评论较多的帖子；关闭长图后会按评论边界自动分页。</p>',
+      '<label class="ricc-export-check"><input type="checkbox" class="ricc-export-controls"> 包含每条评论的「回复」按钮</label>',
+      '<p class="ricc-export-hint">长图适合正文或评论较多的帖子；关闭长图后会按评论边界自动分页。回复框始终会导出。</p>',
       '<div class="ricc-export-status"></div>',
       '<div class="ricc-export-actions"><button type="button" class="ricc-export-cancel">取消</button><button type="button" class="ricc-export-do">开始导出</button></div>'
     ].join("");
@@ -543,6 +543,67 @@
       }));
     }
 
+    // The dialog's frosted backdrop is painted by the official bundle into a
+    // <canvas>. Average it so the export starts from the very same base colour
+    // instead of an invented grey; falls back to the page paper colour.
+    function sampleBackdrop(root) {
+      var canvasEl = root.querySelector("canvas");
+      if (!canvasEl || !canvasEl.width || !canvasEl.height) return null;
+      try {
+        var ctx = canvasEl.getContext("2d");
+        if (!ctx) return null;
+        var cw = canvasEl.width;
+        var ch = canvasEl.height;
+        var data = ctx.getImageData(0, 0, cw, ch).data;
+        var step = Math.max(1, Math.floor(Math.sqrt((cw * ch) / 4000)));
+        var r = 0, g = 0, b = 0, n = 0;
+        for (var y = 0; y < ch; y += step) {
+          for (var x = 0; x < cw; x += step) {
+            var i = (y * cw + x) * 4;
+            if (data[i + 3] < 200) continue;
+            r += data[i]; g += data[i + 1]; b += data[i + 2]; n += 1;
+          }
+        }
+        if (!n) return null;
+        return "rgb(" + Math.round(r / n) + ", " + Math.round(g / n) + ", " + Math.round(b / n) + ")";
+      } catch (error) {
+        return null;
+      }
+    }
+
+    // Music cards scroll their title/description by animating a duplicated copy
+    // sideways. A snapshot taken mid-animation bakes that offset in, so the copy
+    // lands on top of the clipped original. `!important` is required here: a CSS
+    // animation always beats an inline value.
+    var frozenStyle = null;
+    var frozenNodes = [];
+    function freezeMarquee(root) {
+      var targets = [];
+      Array.prototype.forEach.call(root.querySelectorAll("*"), function (el) {
+        var style = getComputedStyle(el);
+        if (style.transform === "none") return;
+        var clips = style.whiteSpace === "nowrap"
+          || (el.parentElement && getComputedStyle(el.parentElement).overflow === "hidden");
+        if (!clips) return;
+        if (!/^matrix\(1, 0, 0, 1, -?[\d.]+, 0\)$/.test(style.transform)) return;
+        targets.push(el);
+      });
+      if (!targets.length) return;
+      frozenStyle = document.createElement("style");
+      frozenStyle.textContent = ".ricc-exporting .ricc-export-frozen{transform:none!important}";
+      document.head.appendChild(frozenStyle);
+      targets.forEach(function (el) {
+        el.classList.add("ricc-export-frozen");
+        frozenNodes.push(el);
+      });
+    }
+    function unfreezeMarquee() {
+      frozenNodes.forEach(function (el) { el.classList.remove("ricc-export-frozen"); });
+      frozenNodes = [];
+      if (frozenStyle && frozenStyle.parentNode) frozenStyle.parentNode.removeChild(frozenStyle);
+      frozenStyle = null;
+    }
+
     try {
       panel.classList.add("ricc-exporting");
       var body = panel.querySelector(".S780Vf");
@@ -550,12 +611,25 @@
       var right = panel.querySelector(".YTzd8Y");
       var scroller = panel.querySelector(".jQLmyF");
       var content = panel.querySelector(".PLmCDL");
-      var leftHeight = left ? Math.ceil(left.getBoundingClientRect().height) : 0;
+      // The cover sits in an absolutely positioned frame whose class differs per
+      // media kind (text cover / photo / music disc), so find it by behaviour and
+      // remember its rendered size to keep the original scale.
+      var leftFrame = null;
+      if (left) {
+        leftFrame = Array.prototype.filter.call(left.children, function (child) {
+          var style = getComputedStyle(child);
+          var box = child.getBoundingClientRect();
+          return style.position === "absolute" && box.height > 40 && box.width > 40;
+        })[0] || null;
+      }
+      var leftFrameHeight = leftFrame ? Math.ceil(leftFrame.getBoundingClientRect().height) : 0;
+      var backdrop = sampleBackdrop(panel);
       setStyle(panel, "height", "auto");
       setStyle(panel, "maxHeight", "none");
       setStyle(panel, "overflow", "hidden");
-      setStyle(panel, "background", "#e9e9e5");
-      setStyle(body, "background", "#e9e9e5");
+      setStyle(panel, "background", backdrop || "#e9e9e5");
+      // `.S780Vf` keeps its real translucent white so the two columns keep the
+      // same lightness relationship as on screen.
       setStyle(body, "height", "auto");
       setStyle(body, "maxHeight", "none");
       setStyle(body, "overflow", "visible");
@@ -566,18 +640,30 @@
       setStyle(scroller, "height", "auto");
       setStyle(scroller, "maxHeight", "none");
       setStyle(scroller, "overflow", "hidden");
+      // The scroller fades its last 10% with a mask; exported content must not.
+      setStyle(scroller, "maskImage", "none");
+      setStyle(scroller, "webkitMaskImage", "none");
       setStyle(content, "height", "auto");
       setStyle(content, "maxHeight", "none");
       setStyle(content, "overflow", "visible");
-      if (left && leftHeight) {
-        setStyle(left, "height", leftHeight + "px");
-        setStyle(left, "alignSelf", "flex-start");
+      // Let the media column follow the height the comments need, then centre the
+      // cover inside it instead of pinning it to the top edge.
+      if (left) setStyle(left, "alignSelf", "stretch");
+      if (leftFrame && leftFrameHeight) {
+        setStyle(leftFrame, "top", "calc(50% - " + Math.round(leftFrameHeight / 2) + "px)");
+        setStyle(leftFrame, "bottom", "auto");
+        setStyle(leftFrame, "height", leftFrameHeight + "px");
       }
+      // The reply box is part of the captured detail, exactly as it appears in
+      // the channel, so only the per-comment controls stay optional.
       var hideSelectors = ".CJRFU8, .MYv8Sn, .CRW0wN, .FAqjj6, .ricc-detail-export-btn";
-      if (!(options && options.includeControls)) {
-        hideSelectors += ", .ricc-detail-top-composer, .ricc-detail-actions, .ricc-detail-top-error, .ricc-detail-top-preview";
+      if (options && options.includeControls === false) {
+        hideSelectors += ", .ricc-detail-actions, .ricc-detail-top-error, .ricc-detail-top-preview";
       }
       panel.querySelectorAll(hideSelectors).forEach(hide);
+      // The frosted canvas only holds a blurred snapshot of the page behind the
+      // dialog; its average is already applied as the panel colour above.
+      Array.prototype.forEach.call(panel.querySelectorAll("canvas"), hide);
       document.querySelectorAll(".CRW0wN, .FAqjj6").forEach(hide);
       await new Promise(function (resolve) { requestAnimationFrame(function () { requestAnimationFrame(resolve); }); });
       await new Promise(function (resolve) { requestAnimationFrame(resolve); });
@@ -588,11 +674,15 @@
         return Math.round(item.getBoundingClientRect().top - panelTop);
       }).filter(function (n) { return n > 240 && n < height - 80; });
       await inlineSvgImages(panel);
+      freezeMarquee(panel);
+      await new Promise(function (resolve) { requestAnimationFrame(function () { requestAnimationFrame(resolve); }); });
       var png = await window.domtoimage.toPng(panel, {
         width: width * 2,
         height: height * 2,
         style: { transform: "scale(2)", transformOrigin: "top left" },
-        bgcolor: "#e9e9e5"
+        // Transparent outside the dialog's own border radius; the panel itself
+        // already carries the sampled backdrop colour.
+        bgcolor: null
       });
       var image = await loadImage(png);
       var maxPage = options && options.longImage ? Math.max(1600, height) : 1600;
@@ -680,6 +770,7 @@
       return count;
     } finally {
       panel.classList.remove("ricc-exporting");
+      unfreezeMarquee();
       hidden.forEach(function (entry) { entry[0].style.display = entry[1]; });
       saved.forEach(function (entry) { entry[0].style[entry[1]] = entry[2]; });
     }
