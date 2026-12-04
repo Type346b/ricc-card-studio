@@ -1,6 +1,6 @@
 @echo off
-chcp 65001 >nul
-title RICC Studio - ç½—å¾·å²›åŠ¨æ€é¢‘é“è‡ªåˆ¶å·¥åŠ
+chcp 936 >nul 2>nul
+title RICC Studio - ÂÞµÂµº¶¯Ì¬ÆµµÀ×ÔÖÆ¹¤·»
 cd /d "%~dp0"
 
 where python >nul 2>nul
@@ -16,6 +16,6 @@ if %errorlevel%==0 (
 )
 
 echo.
-echo æ²¡æœ‰æ‰¾åˆ° Pythonã€‚è¯·å…ˆå®‰è£… Python 3.9+ å¹¶å‹¾é€‰ "Add to PATH"ã€‚
+echo Ã»ÓÐÕÒµ½ Python¡£ÇëÏÈ°²×° Python 3.9+ ²¢¹´Ñ¡ "Add to PATH"¡£
 echo.
 pause

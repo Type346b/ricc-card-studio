@@ -11,14 +11,17 @@
   @font-face { font-family: "RiccSans"; src: url("/ricc/fonts/SourceHanSansCN-Medium.woff2") format("woff2"); }
   @font-face { font-family: "RiccMono"; src: url("/ricc/fonts/Oswald-Regular.woff2") format("woff2"); }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
-    margin: 0; min-height: 100vh; background: #cfcfcb; color: #111;
+    margin: 0; background: #cfcfcb; color: #111;
     font-family: "RiccSans", "Microsoft YaHei", sans-serif;
     background-image: linear-gradient(rgba(0,0,0,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.05) 1px, transparent 1px);
     background-size: 26px 26px, 26px 26px;
-    display: grid; place-items: center; padding: 40px 20px;
+    /* auto margins on the single child centre it on both axes and collapse
+       gracefully when the content is taller than the window */
+    display: flex; padding: 40px 24px;
   }
-  .wrap { width: min(980px, 100%); }
+  .wrap { margin: auto; width: 100%; max-width: 980px; }
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; border-bottom: 2px solid #111; padding-bottom: 14px; }
   h1 { font-family: "RiccMono", sans-serif; font-size: clamp(34px, 6vw, 64px); letter-spacing: .1em; margin: 0; line-height: .95; }
   h1 span { color: #00c2c7; }
