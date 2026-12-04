@@ -27,22 +27,12 @@ def pick_release_port(preferred: int) -> int:
 
 
 PORT = pick_release_port(8770)
-sys.argv = ["RICC-Studio", "--port", str(PORT), "--host", "0.0.0.0", "--open"]
-
-
-def lan_ip() -> str:
-    try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
-            sock.connect(("8.8.8.8", 80))
-            return sock.getsockname()[0]
-    except OSError:
-        return "127.0.0.1"
+sys.argv = ["RICC-Studio", "--port", str(PORT), "--host", "127.0.0.1", "--open"]
 
 
 if __name__ == "__main__":
     print("RICC Studio 本机版")
     print("电脑访问: http://127.0.0.1:{}/".format(PORT))
-    print("安卓访问: http://{}:{}/m/studio".format(lan_ip(), PORT))
     print("关闭此窗口即可停止服务。")
     from server import main
     main()

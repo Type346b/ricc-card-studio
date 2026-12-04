@@ -3,10 +3,9 @@
   "short_name": "RICC",
   "description": "本地动态卡片工坊：编辑、预览并导出图片。",
   "lang": "zh-CN",
-  "start_url": "/m/studio",
+  "start_url": "/studio",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#f2f0e8",
   "theme_color": "#f2f0e8",
   "icons": [

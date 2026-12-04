@@ -372,7 +372,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(result)
         return self._json({"ok": False, "error": "not found"}, 404)
 
-    def _channel_page(self, mobile: bool = False) -> None:
+    def _channel_page(self) -> None:
         """Serve the official H5, but replace its favicon with the neutral one."""
         index = os.path.join(APP, "index.html")
         if not os.path.isfile(index):
@@ -387,11 +387,6 @@ class Handler(BaseHTTPRequestHandler):
             '<script defer src="/studio/channel-comments.js"></script>\n'
             '<style id="ricc-viewport-fix">.uXEkRw{opacity:1!important}</style>'
         )
-        if mobile:
-            icon += (
-                '<link rel="stylesheet" href="/studio/channel-mobile.css">\n'
-                '<script>window.__RICC_MOBILE_CHANNEL__=true;</script>\n'
-            )
         if re.search(r"</head>", html, re.I):
             html = re.sub(r"</head>", icon + "\n</head>", html, count=1, flags=re.I)
         else:
@@ -408,12 +403,6 @@ class Handler(BaseHTTPRequestHandler):
             if "token" not in query:
                 return self._send(302, b"", "text/plain", {"Location": "/channel?token=studio"})
             return self._channel_page()
-        if path in ("/m/channel", "/m/channel/"):
-            if "token" not in query:
-                return self._send(302, b"", "text/plain", {"Location": "/m/channel?token=studio"})
-            return self._channel_page(mobile=True)
-        if path in ("/m/studio", "/m/studio/"):
-            return self._file(EDITOR, "mobile.html")
         if path == "/sw.js":
             return self._file(EDITOR, "sw.js")
         if path == "/studio/manifest.webmanifest":
@@ -484,8 +473,7 @@ def main() -> None:
     url = f"http://127.0.0.1:{port}/"
     server = ThreadingHTTPServer((args.host, port), Handler)
     print(f"RICC Studio  ->  {url}")
-    print("  PC   /studio      /channel")
-    print("  手机 /m/studio    /m/channel")
+    print("  /studio      /channel")
     if args.open:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:

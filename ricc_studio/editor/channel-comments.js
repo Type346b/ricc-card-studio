@@ -90,7 +90,7 @@
       if (window.top !== window) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      window.location.href = window.__RICC_MOBILE_CHANNEL__ ? "/m/studio" : "/studio";
+      window.location.href = "/studio";
     }, true);
   }
 
