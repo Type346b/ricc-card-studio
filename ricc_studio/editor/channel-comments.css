@@ -399,3 +399,15 @@
     animation: none;
   }
 }
+
+/* 详情面板磨砂背景
+   官方原本把页面快照画进 canvas（.vwPqLt）再用自带高斯模糊处理，但那条路径
+   在部分环境里不会绘制，面板就退化成一块半透明灰板；官方自己的基础样式里
+   本来就有一条 :before 的 backdrop-filter，被 .GrTPnI 变体关掉了。
+   这里用真实的 backdrop-filter 兜底，保证任何浏览器下都是磨砂效果。 */
+.PV4DGA .upNkSQ > canvas.vwPqLt { display: none !important; }
+.PV4DGA .upNkSQ:before {
+  -webkit-backdrop-filter: blur(18px) !important;
+  backdrop-filter: blur(18px) !important;
+  background: rgba(255, 255, 255, .10) !important;
+}
