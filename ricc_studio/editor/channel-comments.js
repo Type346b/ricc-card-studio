@@ -544,32 +544,40 @@
       }));
     }
 
-    // The dialog's frosted backdrop is painted by the official bundle into a
-    // <canvas>. Average it so the export starts from the very same base colour
-    // instead of an invented grey; falls back to the page paper colour.
-    function sampleBackdrop(root) {
+    // The dialog's frosted glass is not a CSS blur we can snapshot: the official
+    // bundle paints a blurred copy of the page behind the dialog into a
+    // <canvas>. Use that bitmap as the panel background so the export keeps the
+    // 磨砂 texture instead of a flat average colour.
+    function snapshotBackdrop(root) {
       var canvasEl = root.querySelector("canvas");
       if (!canvasEl || !canvasEl.width || !canvasEl.height) return null;
+      var result = { url: null, color: null };
+      try {
+        result.url = canvasEl.toDataURL("image/png");
+      } catch (error) {
+        result.url = null;
+      }
       try {
         var ctx = canvasEl.getContext("2d");
-        if (!ctx) return null;
-        var cw = canvasEl.width;
-        var ch = canvasEl.height;
-        var data = ctx.getImageData(0, 0, cw, ch).data;
-        var step = Math.max(1, Math.floor(Math.sqrt((cw * ch) / 4000)));
-        var r = 0, g = 0, b = 0, n = 0;
-        for (var y = 0; y < ch; y += step) {
-          for (var x = 0; x < cw; x += step) {
-            var i = (y * cw + x) * 4;
-            if (data[i + 3] < 200) continue;
-            r += data[i]; g += data[i + 1]; b += data[i + 2]; n += 1;
+        if (ctx) {
+          var cw = canvasEl.width;
+          var ch = canvasEl.height;
+          var data = ctx.getImageData(0, 0, cw, ch).data;
+          var step = Math.max(1, Math.floor(Math.sqrt((cw * ch) / 4000)));
+          var r = 0, g = 0, b = 0, n = 0;
+          for (var y = 0; y < ch; y += step) {
+            for (var x = 0; x < cw; x += step) {
+              var i = (y * cw + x) * 4;
+              if (data[i + 3] < 200) continue;
+              r += data[i]; g += data[i + 1]; b += data[i + 2]; n += 1;
+            }
           }
+          if (n) result.color = "rgb(" + Math.round(r / n) + ", " + Math.round(g / n) + ", " + Math.round(b / n) + ")";
         }
-        if (!n) return null;
-        return "rgb(" + Math.round(r / n) + ", " + Math.round(g / n) + ", " + Math.round(b / n) + ")";
       } catch (error) {
-        return null;
+        result.color = null;
       }
+      return result;
     }
 
     // Music cards scroll their title/description by animating a duplicated copy
@@ -630,11 +638,22 @@
           return style.position === "absolute" && box.height > 40 && box.width > 40;
         })[0] || null;
       }
-      var backdrop = sampleBackdrop(panel);
+      var backdrop = snapshotBackdrop(panel);
       setStyle(panel, "height", "auto");
       setStyle(panel, "maxHeight", "none");
       setStyle(panel, "overflow", "hidden");
-      setStyle(panel, "background", backdrop || "#e9e9e5");
+      if (backdrop && backdrop.url) {
+        // Keep the official blurred backdrop as a texture. The canvas is already
+        // the result of the bundle's own Gaussian blur, so reusing it keeps the
+        // 磨砂 look; stretch (not cover) so a taller dialog does not crop it.
+        setStyle(panel, "backgroundColor", backdrop.color || "#e9e9e5");
+        setStyle(panel, "backgroundImage", 'url("' + backdrop.url + '")');
+        setStyle(panel, "backgroundSize", "100% 100%");
+        setStyle(panel, "backgroundPosition", "center center");
+        setStyle(panel, "backgroundRepeat", "no-repeat");
+      } else {
+        setStyle(panel, "background", (backdrop && backdrop.color) || "#e9e9e5");
+      }
       // `.S780Vf` keeps its real translucent white so the two columns keep the
       // same lightness relationship as on screen.
       setStyle(body, "height", "auto");
